@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rabbit Labs · Simulation</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Scène de simulation"></canvas>
+  <p id="chargement" class="verre" role="status">Connexion au marché en direct…</p>
+  <div id="etiquettes"></div>
+  <button id="reprendre" class="verre" hidden><b>En pause</b><span>Cliquer ici ou appuyer sur Espace pour reprendre</span></button>
+  <div id="ui">
+    <header>
+      <div class="marque">
+        <svg viewBox="0 0 40 48" aria-hidden="true" id="lapin">
+          <path fill="currentColor" d="M10 21C6 13 5 1 10 1c5 0 8 11 9 17h2C22 12 25 1 30 1s4 12 0 20c6 4 9 12 5 19-5 9-25 9-30 0-4-7-1-15 5-19Z"/>
+          <path d="M14 18 10 6m16 12 4-12" stroke="#fd9879" stroke-width="3" stroke-linecap="round"/>
+          <rect x="7" y="25" width="26" height="15" rx="7.5" fill="#171526"/>
+          <ellipse cx="15" cy="32" rx="2" ry="3" fill="#ffc15a"/>
+          <ellipse cx="25" cy="32" rx="2" ry="3" fill="#ff6353"/>
+        </svg>
+        <div>RABBIT <em>LABS</em><small>Simulation</small></div>
+      </div>
+      <nav id="vues" aria-label="Vues"></nav>
+      <div id="options"></div>
+    </header>
+    <div id="total" class="verre"><small id="periode"></small><strong id="global"></strong></div>
+    <button id="menu" class="verre">Villes</button>
+    <button id="palmares" class="verre">Classement</button>
+    <div id="colonne">
+      <details id="moteur" class="verre" hidden>
+        <summary><b id="nomMoteur"></b><small id="etatMoteur" role="status"></small></summary>
+        <div class="mesures">
+          <div id="choixMoteur" class="duo" role="group" aria-label="Choisir le moteur"></div>
+          <p>Chaque moteur garde son compte.</p>
+          <div class="ligne">Levier en cours<b id="levier"></b></div>
+          <div class="ligne">BTC sur 30 jours<b id="btc30"></b></div>
+          <div class="ligne">Volatilité / seuil<b id="volatilite"></b></div>
+          <div id="echelle" aria-hidden="true"><div></div></div>
+          <p id="motif"></p>
+          <div class="ligne">Décision dans<b id="decompte" role="timer"></b></div>
+        </div>
+      </details>
+      <aside id="monde">
+        <small class="rubrique">RABBIT LABS / MONDE</small>
+        <h1>Vue mondiale</h1>
+        <p id="resume"></p>
+        <div id="villes"></div>
+      </aside>
+    </div>
+    <aside id="classement">
+      <small>Traders éveillés</small>
+      <div class="compteur"><strong id="actifs"></strong><span id="effectif"></span></div>
+      <div class="barre"><div id="jauge"></div></div>
+      <h3><i data-icone="trophee"></i>Meilleurs gains</h3>
+      <div id="meilleurs"></div>
+    </aside>
+    <aside id="local" class="verre" hidden>
+      <div class="ligne"><select id="choix" aria-label="Ville"></select><b id="heureVille"></b></div>
+      <div id="salles"></div>
+    </aside>
+    <button id="marches" class="verre" hidden><i data-icone="graphe"></i>Marchés</button>
+    <aside id="fiche" class="verre panneau" hidden>
+      <div class="ligne entete"><b id="code"></b><button id="fermer" title="Fermer la fiche"></button></div>
+      <div class="identite">
+        <svg viewBox="0 0 40 48" aria-hidden="true"><use href="#lapin"/></svg>
+        <div><h2 id="nom"></h2><span id="strategie"></span></div>
+        <button id="avant" title="Trader précédent"></button><button id="apres" title="Trader suivant"></button>
+      </div>
+      <p>Cours réels · argent fictif</p>
+      <div class="soldes">
+        <div><small>Capital</small><b id="capital"></b></div>
+        <div><small>PnL cumulé</small><b id="pnl"></b></div>
+      </div>
+      <div class="detail">
+        <div class="ligne">Capital de départ<b id="depart"></b></div>
+        <div class="ligne">Gains réalisés<b id="lab"></b></div>
+        <div class="ligne">PnL latent<b id="latent"></b></div>
+        <div class="ligne">Drawdown actuel<b id="repli"></b></div>
+      </div>
+      <section>
+        <div class="ligne"><b id="instrument"></b><b id="cours"></b></div>
+        <canvas id="graphique" role="img" aria-label="Évolution du cours"></canvas>
+        <small class="ligne"><span id="variation"></span>En direct<span id="horodatage"></span></small>
+      </section>
+      <section>
+        <small class="ligne"><span id="position"></span><span id="instant"></span></small>
+        <h3 id="decision"></h3><p id="raison"></p><span id="entree"></span>
+      </section>
+      <div class="duo"><button id="suivre"></button><button id="reseau"><i data-icone="reseau"></i>Réseau</button></div>
+      <h3>Décisions récentes</h3><div id="recentes"></div>
+    </aside>
+    <aside id="tiroir" class="verre panneau" hidden>
+      <div class="ligne entete"><h2 id="titre"></h2><button id="quitter" title="Fermer le panneau"></button></div>
+      <input id="filtre" type="search" aria-label="Filtrer les traders" placeholder="Nom, ville, salle, stratégie…">
+      <div id="liste"></div>
+      <div id="aide" hidden>
+        <p>Sélectionnez une étiquette pour explorer une ville, une salle ou un trader.</p>
+        <p>Le bouton Suivre garde le trader sélectionné dans le champ de la caméra.</p>
+        <h3>Raccourcis</h3>
+        <p>1 à 4 · Monde, Ville, Salle, Réseau</p><p>Espace · Pause ou reprise</p><p>Échap · Fermer ou revenir</p>
+        <h3>Simulation</h3>
+        <p>Chaque moteur conserve son propre compte de 1 000 € fictifs au départ. Chacun des 72 lapins en gère 1/72. Le PnL indique les gains ou les pertes.</p>
+        <h3>Neuf moteurs</h3>
+        <p><b>Turbo Max</b>, <b>Deux Sens</b>, <b>Grosses Cryptos</b> et <b>Grosses Rapide</b> suivent la tendance du BTC : ils vendent à découvert quand il baisse sur 30 jours dans le calme, et achètent quand sa moyenne sur 24 h dépasse celle sur 44 jours. Ils diffèrent par les cryptos choisies et la mise.</p>
+        <p><b>Fortes/Faibles</b> suit le même signal, mais achète les 2 plus fortes ou vend les 4 plus faibles des 8 grosses cryptos.</p>
+        <p><b>Neutre</b> achète les 3 plus fortes et vend les 3 plus faibles en même temps.</p>
+        <p><b>Chacun sa route</b> juge chaque crypto sur sa propre tendance de 30 jours.</p>
+        <p><b>Cassure</b> suit chaque crypto qui sort de sa fourchette des 3 derniers jours.</p>
+        <p><b>Rebond</b> achète ce qui vient de chuter et vend ce qui vient de bondir.</p>
+        <p>Les comptes tournent 24 h/24 sur Cloudflare, même application fermée. Les cours sont réels (Bybit), aucun ordre réel n’est passé. Les frais simulés sont de 0,06 % par ordre, plus le financement réel des contrats.</p>
+        <p>Ces moteurs sont des essais. Chacun peut perdre, et le levier amplifie les pertes. Rien n’est garanti.</p>
+      </div>
+    </aside>
+    <div id="outils" class="verre"></div>
+    <div id="temps" class="verre">
+      <button id="pause"></button>
+      <div><b id="heure"></b> <small>Paris</small><div id="date"></div></div>
+      <div id="vitesses"></div>
+    </div>
+    <div id="acces">
+      <button id="journal" class="verre"><i data-icone="graphe"></i>Actions</button>
+      <button id="traders" class="verre"><i data-icone="groupe"></i>Traders <span id="nombre"></span></button>
+    </div>
+  </div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
